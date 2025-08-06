@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Inscription - Santa Cash</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; background: #f2f2f2; }
+        form { background: white; padding: 20px; max-width: 400px; margin: auto; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        input, button { width: 100%; padding: 10px; margin: 10px 0; border-radius: 8px; border: 1px solid #ccc; }
+        .lang { text-align: right; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="lang">
+        <button onclick="changerLangue('fr')">FR</button>
+        <button onclick="changerLangue('en')">EN</button>
+    </div>
+
+    <h2 id="titre">Formulaire d'inscription</h2>
+    
+    <form id="formulaire-inscription">
+        <label id="label-nom">Nom complet</label>
+        <input type="text" id="nom" required>
+
+        <label id="label-tel">Téléphone (MoMo ou OM)</label>
+        <input type="tel" id="telephone" required>
+
+        <label id="label-parrain">Code du parrain (facultatif)</label>
+        <input type="text" id="codeParrain">
+
+        <button type="submit" id="btn-inscription">S'inscrire</button>
+    </form>
+
+    <script>
+        const traductions = {
+            fr: {
+                titre: "Formulaire d'inscription",
+                nom: "Nom complet",
+                tel: "Téléphone (MoMo ou OM)",
+                parrain: "Code du parrain (facultatif)",
+                bouton: "S'inscrire"
+            },
+            en: {
+                titre: "Registration Form",
+                nom: "Full Name",
+                tel: "Phone (MoMo or OM)",
+                parrain: "Sponsor Code (optional)",
+                bouton: "Register"
+            }
+        };
+
+        const langue = localStorage.getItem("langue") || "fr";
+        changerLangue(langue);
+
+        function changerLangue(lang) {
+            localStorage.setItem("langue", lang);
+            const t = traductions[lang];
+            document.getElementById("titre").innerText = t.titre;
+            document.getElementById("label-nom").innerText = t.nom;
+            document.getElementById("label-tel").innerText = t.tel;
+            document.getElementById("label-parrain").innerText = t.parrain;
+            document.getElementById("btn-inscription").innerText = t.bouton;
+        }
+
+        document.getElementById("formulaire-inscription").addEventListener("submit", function(e) {
+            e.preventDefault();
+
+            const nom = document.getElementById("nom").value.trim();
+            const telephone = document.getElementById("telephone").value.trim();
+            const codeParrain = document.getElementById("codeParrain").value.trim();
+
+            if (!nom || !telephone) {
+                alert("Veuillez remplir tous les champs obligatoires.");
+                return;
+            }
+
+            const codeMembre = "SC" + Math.floor(Math.random() * 1000000);
+
+            const membre = {
+                nom,
+                telephone,
+                code: codeMembre,
+                parrain: codeParrain || null,
+                validé: false
+            };
+
+            let membres = JSON.parse(localStorage.getItem("membres")) || [];
+            membres.push(membre);
+            localStorage.setItem("membres", JSON.stringify(membres));
+            localStorage.setItem("membreConnecté", JSON.stringify(membre));
+
+            alert("✅ Inscription réussie ! Continuez avec le paiement.");
+            window.location.href = "paiement.html"; // à créer ensuite
+        });
+    </script>
+
+</body>
+</html>

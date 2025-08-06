@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Connexion Admin - Santa Cash</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Connexion Administrateur</h1>
+    </header>
+
+    <main>
+       <h2>Connexion Admin</h2>
+    <input type="password" id="mdp" placeholder="Mot de passe admin">
+    <button onclick="connecterAdmin()">Connexion</button>
+    <br>
+        <a href="index.html">⬅️ Retour à l'accueil</a>
+
+        <h3>✉️ Envoyer une notification</h3>
+<form id="formNotif">
+  <input type="text" id="telNotif" placeholder="Téléphone du membre" required>
+  <input type="text" id="messageNotif" placeholder="Message à envoyer" required>
+  <button type="submit">Envoyer</button>
+</form>
+    </main>
+    
+    <script>
+      function connecterAdmin() {
+        const motDePasse = document.getElementById("mdp").value;
+        if (motDePasse === "santacash2025") {
+          localStorage.setItem("adminConnecté", "oui");
+          window.location.href = "dashboard.html";
+        } else {
+          alert("Mot de passe incorrect");
+        }
+      }
+
+      document.getElementById("formNotif").addEventListener("submit", function (e) {
+  e.preventDefault();
+
+  const tel = document.getElementById("telNotif").value.trim();
+  const message = document.getElementById("messageNotif").value.trim();
+
+  if (!tel || !message) return alert("Veuillez remplir tous les champs");
+
+  let notifications = JSON.parse(localStorage.getItem("notifications")) || [];
+  notifications.push({ telephone: tel, message: message });
+  localStorage.setItem("notifications", JSON.stringify(notifications));
+
+  alert("✅ Notification envoyée !");
+  document.getElementById("formNotif").reset();
+});
+
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>

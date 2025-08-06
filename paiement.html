@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Paiement - Santa Cash</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f0f0f0; }
+    .container { background: white; max-width: 500px; margin: auto; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+    h2 { text-align: center; }
+    select, button { width: 100%; padding: 12px; margin: 10px 0; border-radius: 8px; border: 1px solid #ccc; }
+    .info { background: #f9f9f9; padding: 15px; border-radius: 8px; margin-top: 10px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Paiement de l’inscription</h2>
+
+  <p>Bonjour <span id="nom-membre"></span>, vous devez maintenant effectuer le paiement de <strong>2000 FCFA</strong> pour activer votre compte.</p>
+
+  <label for="operateur">Choisissez un opérateur :</label>
+  <select id="operateur">
+    <option value="">-- Sélectionnez --</option>
+    <option value="mtn">MTN MoMo</option>
+    <option value="orange">Orange Money</option>
+  </select>
+
+  <div id="instructions" class="info hidden">
+    <p>Envoyez <strong>2000 FCFA</strong> à ce numéro :</p>
+    <p id="numero-paiement" style="font-size: 18px; font-weight: bold;"></p>
+    <p>Mettez <strong>votre nom</strong> comme motif du paiement.</p>
+  </div>
+
+  <button id="btn-confirmer" class="hidden">J'ai payé</button>
+</div>
+
+<script>
+  const membre = JSON.parse(localStorage.getItem("membreConnecté"));
+  const nomSpan = document.getElementById("nom-membre");
+  const instructionsDiv = document.getElementById("instructions");
+  const numeroPaiement = document.getElementById("numero-paiement");
+  const btnConfirmer = document.getElementById("btn-confirmer");
+
+  // Affiche le nom du membre
+  if (membre) {
+    nomSpan.innerText = membre.nom;
+  } else {
+    alert("Aucune donnée utilisateur trouvée. Veuillez vous inscrire.");
+    window.location.href = "inscription.html";
+  }
+
+  // Numéros MoMo/OM du DG (remplace si besoin)
+  const numeros = {
+    mtn: "674603452",
+    orange: "657026140"
+  };
+
+  document.getElementById("operateur").addEventListener("change", function () {
+    const choix = this.value;
+
+    if (choix && numeros[choix]) {
+      numeroPaiement.innerText = numeros[choix];
+      instructionsDiv.classList.remove("hidden");
+      btnConfirmer.classList.remove("hidden");
+    } else {
+      instructionsDiv.classList.add("hidden");
+      btnConfirmer.classList.add("hidden");
+    }
+  });
+
+  btnConfirmer.addEventListener("click", function () {
+    // Marquer le membre comme validé localement
+    membre.validé = true;
+
+    let membres = JSON.parse(localStorage.getItem("membres")) || [];
+    membres = membres.map(m => m.telephone === membre.telephone ? membre : m);
+    localStorage.setItem("membres", JSON.stringify(membres));
+    localStorage.setItem("membreConnecté", JSON.stringify(membre));
+
+    alert("✅ Paiement confirmé ! Bienvenue dans Santa Cash.");
+    window.location.href = "membre.html"; // à créer ensuite
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Espace Membre - Santa Cash</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      padding: 20px;
+    }
+    .container {
+      background: #fff;
+      max-width: 600px;
+      margin: auto;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+      color: #0c7d6f;
+    }
+    .info {
+      margin-top: 20px;
+      line-height: 1.8;
+    }
+    button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background-color: #0c7d6f;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #095f56;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Bienvenue dans votre espace membre</h2>
+
+  <div class="info">
+    <p><strong>Nom :</strong> <span id="nom"></span></p>
+    <p><strong>Téléphone :</strong> <span id="telephone"></span></p>
+    <p><strong>Parrain :</strong> <span id="parrain"></span></p>
+    <p><strong>Statut :</strong> <span id="statut"></span></p>
+
+    <hr style="margin: 30px 0;">
+<h3>📢 Notifications</h3>
+<ul id="notifications" style="list-style-type: disc; padding-left: 20px;"></ul>
+  </div>
+
+  <button onclick="telechargerCertificat()">📄 Télécharger certificat d’adhésion</button>
+  <button onclick="deconnexion()">🚪 Se déconnecter</button>
+</div>
+
+<script>
+  // Vérifie si l'utilisateur est connecté
+  const membre = JSON.parse(localStorage.getItem("membreConnecté"));
+  if (!membre || !membre.validé) {
+    alert("Accès refusé. Veuillez vous inscrire et effectuer le paiement.");
+    window.location.href = "inscription.html";
+  }
+
+  // Affiche les infos du membre
+  document.getElementById("nom").innerText = membre.nom;
+  document.getElementById("telephone").innerText = membre.telephone;
+  document.getElementById("parrain").innerText = membre.parrain || "Aucun";
+  document.getElementById("statut").innerText = membre.validé ? "✅ Actif" : "⛔ En attente";
+
+  // Fonction : Télécharger le certificat d’adhésion (PDF ou image plus tard)
+  function telechargerCertificat() {
+    alert("📄 Votre certificat d’adhésion sera bientôt disponible au téléchargement.");
+    // Plus tard : générer un vrai PDF ou image avec nom + date d’inscription
+  }
+
+  // Fonction : Déconnexion
+  function deconnexion() {
+    localStorage.removeItem("membreConnecté");
+    window.location.href = "index.html"; // page d’accueil
+  }
+
+  // Fonction : Afficher les notifications du membre connecté
+function afficherNotifications() {
+  const toutesLesNotifs = JSON.parse(localStorage.getItem("notifications")) || [];
+  const notifsDuMembre = toutesLesNotifs.filter(n => n.telephone === membre.telephone);
+
+  const liste = document.getElementById("notifications");
+  if (notifsDuMembre.length === 0) {
+    liste.innerHTML = "<li>Aucune notification pour le moment.</li>";
+  } else {
+    liste.innerHTML = "";
+    notifsDuMembre.forEach(n => {
+      const li = document.createElement("li");
+      li.innerText = n.message;
+      liste.appendChild(li);
+    });
+  }
+}
+
+// Appel au chargement
+afficherNotifications();
+
+</script>
+
+</body>
+</html>

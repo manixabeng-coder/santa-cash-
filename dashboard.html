@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Tableau de Bord Admin - Santa Cash</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f5f5f5; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { border: 1px solid #ccc; padding: 10px; text-align: left; }
+    th { background-color: #e3e3e3; }
+    .btn { padding: 5px 10px; cursor: pointer; border: none; border-radius: 4px; }
+    .valider { background: green; color: white; }
+    .supprimer { background: red; color: white; }
+  </style>
+</head>
+<body>
+    <h2 id="titre-dashboard">🎛️ Tableau de bord Santa Cash</h2>
+    <button id="lang-btn">🇬🇧 English</button>
+    <button id="logout-btn">🚪 Déconnexion</button>
+  
+  <h2>Tableau de Bord Administrateur</h2>
+  <table id="table-membres">
+    <thead>
+      <tr>
+        <th id="col-nom">Nom</th>
+        <th id="col-tel">Téléphone</th>
+        <th id="col-parrain">Parrain</th>
+        <th id="col-code">Code</th>
+        <th id="col-statut">Statut</th>
+        <th id="col-actions">Actions</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+<button onclick="logout()">🔓 Se déconnecter</button>
+  <script>
+    const tableBody = document.querySelector("#table-membres tbody");
+    let membres = JSON.parse(localStorage.getItem("membres")) || [];
+
+    function afficherMembres() {
+      tableBody.innerHTML = ""; // Vider avant de recharger
+
+      membres.forEach((membre, index) => {
+        let row = tableBody.insertRow();
+
+        row.insertCell(0).innerText = membre.nom;
+        row.insertCell(1).innerText = membre.telephone;
+        row.insertCell(2).innerText = membre.parrain || "Aucun";
+        row.insertCell(3).innerText = membre.code;
+        row.insertCell(4).innerText = membre.statut;
+
+        let actionsCell = row.insertCell(5);
+
+        if (membre.statut === "en attente") {
+          let validerBtn = document.createElement("button");
+          validerBtn.innerText = "Valider";
+          validerBtn.className = "btn valider";
+          validerBtn.onclick = () => {
+            membre.statut = "validé";
+            sauvegarder();
+          };
+          actionsCell.appendChild(validerBtn);
+        }
+
+        let supprimerBtn = document.createElement("button");
+        supprimerBtn.innerText = "Supprimer";
+        supprimerBtn.className = "btn supprimer";
+        supprimerBtn.onclick = () => {
+          if (confirm("Supprimer ce membre ?")) {
+            membres.splice(index, 1);
+            sauvegarder();
+          }
+        };
+        actionsCell.appendChild(supprimerBtn);
+      });
+    }
+
+    function sauvegarder() {
+      localStorage.setItem("membres", JSON.stringify(membres));
+      afficherMembres();
+    }
+
+    afficherMembres();
+
+
+    // Vérification admin
+    if (localStorage.getItem("adminConnecté") !== "oui") {
+      alert("⛔ Accès refusé !");
+      window.location.href = "admin.html";
+    }
+
+    
+
+    membres.forEach((membres, index) => {
+      const row = table.insertRow();
+
+      row.insertCell(0).innerText = membre.nom;
+      row.insertCell(1).innerText = membre.telephone;
+      row.insertCell(2).innerText = membre.parrain;
+      row.insertCell(3).innerText = membre.code;
+      row.insertCell(4).innerText = membre.statut;
+
+      const actionsCell = row.insertCell(5);
+      
+      // Bouton Valider
+      if (membre.statut === "en attente") {
+        const btnValider = document.createElement("button");
+        btnValider.textContent = "✅ Valider";
+        btnValider.onclick = () => {
+          membres[index].statut = "validé";
+          localStorage.setItem("membres", JSON.stringify(membres));
+          alert("✅ Paiement validé !");
+          location.reload();
+        };
+        actionsCell.appendChild(btnValider);
+      }
+
+      // Bouton Supprimer
+      const btnSupprimer = document.createElement("button");
+      btnSupprimer.textContent = "🗑️ Supprimer";
+      btnSupprimer.onclick = () => {
+        if (confirm("Supprimer ce membre ?")) {
+          membres.splice(index, 1);
+          localStorage.setItem("membres", JSON.stringify(membres));
+          location.reload();
+        }
+      };
+      actionsCell.appendChild(btnSupprimer);
+
+      // Bouton Reçu PDF
+      if (membre.statut === "validé") {
+        const btnRecu = document.createElement("button");
+        btnRecu.textContent = "📄 Reçu";
+        btnRecu.onclick = () => {
+          const contenu = `
+            <h3>REÇU D’ADHÉSION</h3>
+            <p>Nom : ${membre.nom}</p>
+            <p>Téléphone : ${membre.telephone}</p>
+            <p>Code : ${membre.code}</p>
+            <p>Statut : ${membre.statut}</p>
+            <p>Merci d’avoir rejoint Santa Cash !</p>
+          `;
+          const newWin = window.open("", "", "width=600,height=500");
+          newWin.document.write(contenu);
+          newWin.print();
+        };
+        actionsCell.appendChild(btnRecu);
+      }
+
+      // Bouton Message
+      const btnMsg = document.createElement("button");
+      btnMsg.textContent = "📩 Message";
+      btnMsg.onclick = () => {
+        const msg = prompt("Entrez le message à envoyer au membre :");
+        if (msg) {
+          const notifications = JSON.parse(localStorage.getItem("notifications")) || [];
+          notifications.push({
+            numero: membre.telephone,
+            message: msg,
+            date: new Date().toLocaleString()
+          });
+          localStorage.setItem("notifications", JSON.stringify(notifications));
+          alert("✉️ Message envoyé !");
+        }
+      };
+      actionsCell.appendChild(btnMsg);
+    });
+
+    const traductions = {
+      fr: {
+        titre: "🎛️ Tableau de bord Santa Cash",
+        nom: "Nom",
+        tel: "Téléphone",
+        parrain: "Parrain",
+        code: "Code",
+        statut: "Statut",
+        actions: "Actions",
+        btnLangue: "🇬🇧 English",
+        btnDeconnexion: "🚪 Déconnexion"
+      },
+
+      en: {
+        titre: "🎛️ Santa Cash Dashboard",
+        nom: "Name",
+        tel: "Phone",
+        parrain: "Sponsor",
+        code: "Code",
+        statut: "Status",
+        actions: "Actions",
+        btnLangue: "🇫🇷 Français",
+        btnDeconnexion: "🚪 Logout"
+      }
+    };
+
+     // Traduire interface
+     function appliquerLangue() {
+      const lang = localStorage.getItem("langue") || "fr";
+      const t = traductions[lang];
+      document.getElementById("titre-dashboard").innerText = t.titre;
+      document.getElementById("col-nom").innerText = t.nom;
+      document.getElementById("col-tel").innerText = t.tel;
+      document.getElementById("col-parrain").innerText = t.parrain;
+      document.getElementById("col-code").innerText = t.code;
+      document.getElementById("col-statut").innerText = t.statut;
+      document.getElementById("col-actions").innerText = t.actions;
+      document.getElementById("lang-btn").innerText = t.btnLangue;
+      document.getElementById("logout-btn").innerText = t.btnDeconnexion;
+    }
+
+    document.getElementById("lang-btn").addEventListener("click", () => {
+      const actuelle = localStorage.getItem("langue") || "fr";
+      const nouvelle = actuelle === "fr" ? "en" : "fr";
+      localStorage.setItem("langue", nouvelle);
+      appliquerLangue();
+      location.reload();
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      localStorage.removeItem("adminConnecté");
+      window.location.href = "admin.html";
+    });
+
+    appliquerLangue();
+
+   
+
+   
+
+  </script>
+</body>
+</html>
